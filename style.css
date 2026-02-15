@@ -1,0 +1,373 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  background: #f0f2f5;
+  color: #333;
+  min-height: 100vh;
+}
+
+header {
+  background: linear-gradient(135deg, #2c7a3f, #4caf50);
+  color: white;
+  text-align: center;
+  padding: 24px 16px 20px;
+}
+
+header h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+header .subtitle {
+  font-size: 14px;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+/* 検索セクション */
+.search-section {
+  padding: 20px 16px 8px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.search-box {
+  display: flex;
+  gap: 8px;
+  background: white;
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.search-box input::placeholder {
+  color: #aaa;
+  font-size: 14px;
+}
+
+.search-box button {
+  background: #2c7a3f;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.search-box button:hover {
+  background: #236332;
+}
+
+.search-box button:active {
+  background: #1a4c26;
+}
+
+.current-time {
+  text-align: center;
+  font-size: 13px;
+  color: #888;
+  margin-top: 12px;
+}
+
+/* 結果セクション */
+.results-section {
+  padding: 8px 16px 24px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.result-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 16px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.result-city {
+  font-size: 12px;
+  color: #888;
+  font-weight: 500;
+}
+
+.result-item-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  margin-top: 2px;
+}
+
+.result-category {
+  font-size: 12px;
+  color: #666;
+  background: #f0f0f0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+/* ステータスバッジ */
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-open {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.status-closing-soon {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.status-closed {
+  background: #fce4ec;
+  color: #c62828;
+}
+
+/* 詳細情報 */
+.result-details {
+  margin-top: 16px;
+}
+
+.detail-row {
+  display: flex;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  width: 80px;
+  font-size: 13px;
+  color: #888;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.detail-value {
+  font-size: 14px;
+  color: #333;
+  flex: 1;
+}
+
+.detail-value.fee {
+  font-weight: 700;
+  color: #2c7a3f;
+}
+
+.detail-value.preparation {
+  color: #e65100;
+  font-weight: 500;
+}
+
+/* 施設情報 */
+.facility-info {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.facility-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.facility-address,
+.facility-phone {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.facility-phone a {
+  color: #2c7a3f;
+  text-decoration: none;
+}
+
+.facility-hours {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+}
+
+/* 次回持ち込み可能日 */
+.next-available {
+  font-size: 13px;
+  color: #666;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: #fff8e1;
+  border-radius: 6px;
+}
+
+/* 注意事項 */
+.notes {
+  font-size: 13px;
+  color: #888;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: #fafafa;
+  border-radius: 6px;
+  border-left: 3px solid #ddd;
+}
+
+/* 空の状態 */
+.empty-state {
+  text-align: center;
+  padding: 60px 16px;
+  color: #aaa;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.empty-state p {
+  font-size: 16px;
+}
+
+.empty-hint {
+  font-size: 13px !important;
+  margin-top: 8px;
+  color: #ccc;
+}
+
+.hidden {
+  display: none;
+}
+
+/* 検索結果なし */
+.no-results {
+  text-align: center;
+  padding: 40px 16px;
+  color: #888;
+}
+
+.no-results-icon {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+/* 料金テーブル */
+.fee-table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+  margin-top: 4px;
+}
+
+.fee-table th,
+.fee-table td {
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.fee-table th {
+  color: #888;
+  font-weight: 500;
+}
+
+.fee-table td {
+  color: #2c7a3f;
+  font-weight: 600;
+}
+
+/* 受入不可品目 */
+.cannot-accept {
+  border-left: 4px solid #c62828;
+}
+
+.status-cannot {
+  background: #f5f5f5;
+  color: #c62828;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 施設タイプ */
+.facility-type {
+  font-size: 12px;
+  color: #888;
+  margin-top: 2px;
+}
+
+footer {
+  text-align: center;
+  padding: 16px;
+  font-size: 12px;
+  color: #aaa;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* レスポンシブ */
+@media (max-width: 400px) {
+  header h1 {
+    font-size: 20px;
+  }
+
+  .search-box input {
+    font-size: 14px;
+  }
+
+  .search-box button {
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  .result-item-name {
+    font-size: 18px;
+  }
+
+  .detail-label {
+    width: 70px;
+    font-size: 12px;
+  }
+
+  .detail-value {
+    font-size: 13px;
+  }
+}

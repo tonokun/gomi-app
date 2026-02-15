@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ゴミ持ち込みガイド - 新庄市・山形市</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>ゴミ持ち込みガイド</h1>
+    <p class="subtitle">新庄市・山形市</p>
+  </header>
+
+  <main>
+    <section class="search-section">
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="捨てたいものを入力（例: ふとん、テレビ、自転車）"
+          autocomplete="off"
+        >
+        <button id="searchBtn" type="button">検索</button>
+      </div>
+      <div id="currentTime" class="current-time"></div>
+    </section>
+
+    <section id="results" class="results-section">
+      <!-- 検索結果がここに表示される -->
+    </section>
+
+    <section id="emptyState" class="empty-state">
+      <div class="empty-icon">🗑️</div>
+      <p>捨てたいものを入力してください</p>
+      <p class="empty-hint">ゴミの名前を入力すると、持ち込み先・費用・方法がわかります</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>※ 料金・営業時間は変更になる場合があります。事前に各施設にご確認ください。</p>
+  </footer>
+
+  <script src="holidays.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
