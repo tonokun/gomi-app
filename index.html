@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ゴミ持ち込みガイド - 新庄市・山形市</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <header>
     <h1>ゴミ持ち込みガイド</h1>
@@ -13,14 +15,17 @@
   </header>
 
   <main>
+    <section class="city-filter">
+      <div class="filter-group">
+        <button class="filter-btn active" data-city="all">全て</button>
+        <button class="filter-btn" data-city="新庄市">新庄市</button>
+        <button class="filter-btn" data-city="山形市">山形市</button>
+      </div>
+    </section>
+
     <section class="search-section">
       <div class="search-box">
-        <input
-          type="text"
-          id="searchInput"
-          placeholder="捨てたいものを入力（例: ふとん、テレビ、自転車）"
-          autocomplete="off"
-        >
+        <input type="text" id="searchInput" placeholder="捨てたいものを入力（例: ふとん、テレビ、自転車）" autocomplete="off">
         <button id="searchBtn" type="button">検索</button>
       </div>
       <div id="currentTime" class="current-time"></div>
@@ -41,7 +46,10 @@
     <p>※ 料金・営業時間は変更になる場合があります。事前に各施設にご確認ください。</p>
   </footer>
 
+  <script src="data/shinjo.js"></script>
+  <script src="data/yamagata.js"></script>
   <script src="holidays.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

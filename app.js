@@ -1,21 +1,12 @@
 // ゴミ持ち込みガイドアプリ
 let allData = [];
+let selectedCity = "all";
 
-// データ読み込み
-async function loadData() {
-  const files = ["data/shinjo.json", "data/yamagata.json"];
-  const loaded = [];
-  for (const file of files) {
-    try {
-      const res = await fetch(file);
-      if (res.ok) {
-        loaded.push(await res.json());
-      }
-    } catch (e) {
-      console.warn(`${file} の読み込みをスキップ:`, e);
-    }
-  }
-  allData = loaded;
+// データ読み込み（scriptタグで読み込んだグローバル変数から）
+function loadData() {
+  allData = [];
+  if (typeof SHINJO_DATA !== "undefined") allData.push(SHINJO_DATA);
+  if (typeof YAMAGATA_DATA !== "undefined") allData.push(YAMAGATA_DATA);
 }
 
 // 曜日名を取得（営業日チェック用）
@@ -139,47 +130,84 @@ function findNextAvailableDate(facility) {
   return { text: "不明", closeTime: facility.closeTime };
 }
 
+// ひらがな→カタカナ変換
+function toKatakana(str) {
+  return str.replace(/[\u3041-\u3096]/g, (ch) =>
+    String.fromCharCode(ch.charCodeAt(0) + 0x60)
+  );
+}
+
+// カタカナ→ひらがな変換
+function toHiragana(str) {
+  return str.replace(/[\u30A1-\u30F6]/g, (ch) =>
+    String.fromCharCode(ch.charCodeAt(0) - 0x60)
+  );
+}
+
+// あいまい一致判定（部分一致 + ひらがな/カタカナ相互変換）
+function fuzzyMatch(target, searchTerm) {
+  const t = target.toLowerCase();
+  if (t.includes(searchTerm)) return true;
+  if (t.includes(toKatakana(searchTerm))) return true;
+  if (t.includes(toHiragana(searchTerm))) return true;
+  return false;
+}
+
 // 検索実行
 function search(query) {
   if (!query.trim()) return { items: [], cannotAccept: [] };
 
   const searchTerm = query.trim().toLowerCase();
-  const items = [];
-  const cannotAccept = [];
+  const itemsMap = new Map();
+  const cannotAcceptMap = new Map();
 
   for (const cityData of allData) {
+    // 選択された市でフィルタリング
+    if (selectedCity !== "all" && cityData.city !== selectedCity) continue;
+
     // 施設の品目を検索
     for (const facility of cityData.facilities) {
       for (const item of facility.items) {
         if (
-          item.name.toLowerCase().includes(searchTerm) ||
-          item.category.toLowerCase().includes(searchTerm)
+          fuzzyMatch(item.name, searchTerm) ||
+          fuzzyMatch(item.category, searchTerm) ||
+          (item.reading && fuzzyMatch(item.reading, searchTerm))
         ) {
           const availability = checkAvailability(facility);
-          items.push({
-            city: cityData.city,
-            facility,
-            item,
-            availability,
-          });
+          // 同じ市・同じ品目名・同じカテゴリでグループ化
+          const key = `${cityData.city}|${item.name}|${item.category}`;
+          if (!itemsMap.has(key)) {
+            itemsMap.set(key, {
+              city: cityData.city,
+              item,
+              facilities: [],
+            });
+          }
+          itemsMap.get(key).facilities.push({ facility, availability });
         }
       }
     }
 
-    // 受入不可品目を検索
+    // 受入不可品目を検索（市ごとに重複排除）
     if (cityData.cannotAccept) {
       for (const ca of cityData.cannotAccept) {
-        if (ca.name.toLowerCase().includes(searchTerm)) {
-          cannotAccept.push({
-            city: cityData.city,
-            ...ca,
-          });
+        if (fuzzyMatch(ca.name, searchTerm) || (ca.reading && fuzzyMatch(ca.reading, searchTerm))) {
+          const key = `${cityData.city}|${ca.name}`;
+          if (!cannotAcceptMap.has(key)) {
+            cannotAcceptMap.set(key, {
+              city: cityData.city,
+              ...ca,
+            });
+          }
         }
       }
     }
   }
 
-  return { items, cannotAccept };
+  return {
+    items: Array.from(itemsMap.values()),
+    cannotAccept: Array.from(cannotAcceptMap.values()),
+  };
 }
 
 // 施設の料金表示
@@ -241,24 +269,50 @@ function renderResults(results) {
 
   // 持ち込み可能な品目
   for (const r of results.items) {
-    const statusClass = getStatusClass(r.availability.status);
-    const statusText = getStatusText(r.availability);
-    const feeHtml = renderFacilityFee(r.facility, r.item);
+    // 最も良い状態の施設を代表として使う（open > saturday > closed）
+    const statusOrder = { open: 0, saturday: 1, closed: 2 };
+    const sortedFacilities = [...r.facilities].sort(
+      (a, b) => (statusOrder[a.availability.status] || 9) - (statusOrder[b.availability.status] || 9)
+    );
+    const best = sortedFacilities[0];
+    const statusClass = getStatusClass(best.availability.status);
+    const statusText = getStatusText(best.availability);
+    const feeHtml = renderFacilityFee(best.facility, r.item);
 
-    // 営業日情報を生成
-    const days = r.facility.businessDays;
-    const dayLabels = [
-      { key: "monday", label: "月" },
-      { key: "tuesday", label: "火" },
-      { key: "wednesday", label: "水" },
-      { key: "thursday", label: "木" },
-      { key: "friday", label: "金" },
-      { key: "saturday", label: "土" },
-      { key: "sunday", label: "日" },
-    ];
-    const openDays = dayLabels
-      .map(d => days[d.key] ? d.label : `<s>${d.label}</s>`)
-      .join(" ");
+    // 施設一覧を生成
+    let facilitiesHtml = "";
+    for (const f of sortedFacilities) {
+      const days = f.facility.businessDays;
+      const dayLabels = [
+        { key: "monday", label: "月" },
+        { key: "tuesday", label: "火" },
+        { key: "wednesday", label: "水" },
+        { key: "thursday", label: "木" },
+        { key: "friday", label: "金" },
+        { key: "saturday", label: "土" },
+        { key: "sunday", label: "日" },
+      ];
+      const openDays = dayLabels
+        .map(d => days[d.key] ? d.label : `<s>${d.label}</s>`)
+        .join(" ");
+      const fStatusClass = getStatusClass(f.availability.status);
+      const fStatusText = getStatusText(f.availability);
+
+      facilitiesHtml += `
+        <div class="facility-info">
+          <div class="facility-name">📍 ${f.facility.name} <span class="status-badge ${fStatusClass}" style="font-size:11px;padding:2px 6px;">${fStatusText}</span></div>
+          <div class="facility-address">${f.facility.address}</div>
+          <div class="facility-phone">📞 <a href="tel:${f.facility.phone}">${f.facility.phone}</a></div>
+          <div class="facility-hours">🕐 ${f.facility.openTime}〜${f.facility.closeTime}（${openDays}）${f.facility.saturdayCloseTime ? `<br>　 土曜は${f.facility.openTime}〜${f.facility.saturdayCloseTime}` : ""}</div>
+          ${f.facility.holidays === "closed" ? '<div class="facility-hours">※ 祝日休業</div>' : ""}
+          ${f.facility.closedPeriod ? `<div class="facility-hours">※ 年末年始休業: ${f.facility.closedPeriod}</div>` : ""}
+          ${f.availability.nextAvailable
+            ? `<div class="next-available">📅 次回: ${f.availability.nextAvailable.text}（${f.facility.openTime}〜${f.availability.nextAvailable.closeTime}）</div>`
+            : ""
+          }
+        </div>
+      `;
+    }
 
     html += `
       <div class="result-card">
@@ -273,11 +327,6 @@ function renderResults(results) {
 
         <div class="result-details">
           <div class="detail-row">
-            <span class="detail-label">状況</span>
-            <span class="detail-value">${r.availability.reason}</span>
-          </div>
-
-          <div class="detail-row">
             <span class="detail-label">準備</span>
             <span class="detail-value preparation">${r.item.preparation || "特になし"}</span>
           </div>
@@ -288,23 +337,9 @@ function renderResults(results) {
           </div>
         </div>
 
-        ${
-          r.availability.nextAvailable
-            ? `<div class="next-available">📅 次回持ち込み可能: ${r.availability.nextAvailable.text}（${r.facility.openTime}〜${r.availability.nextAvailable.closeTime}）</div>`
-            : ""
-        }
-
         ${r.item.notes ? `<div class="notes">⚠️ ${r.item.notes}</div>` : ""}
 
-        <div class="facility-info">
-          <div class="facility-name">📍 ${r.facility.name}</div>
-          <div class="facility-type">${r.facility.type || ""}</div>
-          <div class="facility-address">${r.facility.address}</div>
-          <div class="facility-phone">📞 <a href="tel:${r.facility.phone}">${r.facility.phone}</a></div>
-          <div class="facility-hours">🕐 ${r.facility.openTime}〜${r.facility.closeTime}（${openDays}）${r.facility.saturdayCloseTime ? `<br>　 土曜は${r.facility.openTime}〜${r.facility.saturdayCloseTime}` : ""}</div>
-          ${r.facility.holidays === "closed" ? '<div class="facility-hours">※ 祝日休業</div>' : ""}
-          ${r.facility.closedPeriod ? `<div class="facility-hours">※ 年末年始休業: ${r.facility.closedPeriod}</div>` : ""}
-        </div>
+        ${facilitiesHtml}
       </div>
     `;
   }
@@ -354,29 +389,45 @@ function updateCurrentTime() {
     `${month}月${day}日（${dayName}）${holidayText} ${time} 現在`;
 }
 
+// 検索を実行して結果を表示
+function performSearch() {
+  const query = document.getElementById("searchInput").value;
+  if (!query.trim()) {
+    // 空文字の場合は初期状態に戻す
+    document.getElementById("results").innerHTML = "";
+    document.getElementById("emptyState").classList.remove("hidden");
+    return;
+  }
+  const results = search(query);
+  renderResults(results);
+}
+
 // イベントリスナー設定
 function setupEventListeners() {
   const searchInput = document.getElementById("searchInput");
   const searchBtn = document.getElementById("searchBtn");
 
-  searchBtn.addEventListener("click", () => {
-    const query = searchInput.value;
-    const results = search(query);
-    renderResults(results);
-  });
+  searchBtn.addEventListener("click", performSearch);
 
   searchInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      const query = searchInput.value;
-      const results = search(query);
-      renderResults(results);
-    }
+    if (e.key === "Enter") performSearch();
+  });
+
+  // 市切り替えボタン
+  document.querySelectorAll(".filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCity = btn.dataset.city;
+      // 検索中なら再検索
+      if (searchInput.value.trim()) performSearch();
+    });
   });
 }
 
 // 初期化
-async function init() {
-  await loadData();
+function init() {
+  loadData();
   setupEventListeners();
   updateCurrentTime();
   // 1分ごとに時刻を更新

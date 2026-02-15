@@ -29,6 +29,45 @@ header .subtitle {
   margin-top: 4px;
 }
 
+/* 市切り替えフィルター */
+.city-filter {
+  padding: 16px 16px 0;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.filter-group {
+  display: flex;
+  background: white;
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+}
+
+.filter-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #888;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+}
+
+.filter-btn:hover {
+  color: #555;
+  background: #f0f2f5;
+}
+
+.filter-btn.active {
+  background: #2c7a3f;
+  color: white;
+  box-shadow: 0 2px 8px rgba(44, 122, 63, 0.3);
+}
+
 /* 検索セクション */
 .search-section {
   padding: 20px 16px 8px;
